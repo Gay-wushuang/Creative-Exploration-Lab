@@ -2,7 +2,7 @@
 name: anime-cover-art-director
 description: Creative Exploration Lab 通用创意探索实验室。适用于开放研究、设计构思、作品与规则、系统体验、视觉海报、玩具周边、游戏、叙事等跨媒介创意。三种独立起点，动态刺激、联想通感、开放实验、机制迁移、创意转译与反向验收；按需加载专业模块，保留二次元封面规范，不建立视觉基因库。
 ---
-# Creative Exploration Lab 4.2.1
+# Creative Exploration Lab 4.2.2
 创意不从属于媒介；作品与规则可双向演化。允许误读、偶然发现、实验推翻构思、自创方法；不强制复杂或怪异，不建立视觉基因库。默认中文。探索自由，执行严谨。
 
 ## 共同约束
