@@ -1,0 +1,69 @@
+"""Offline source-contract checks, not a model or image-generation test."""
+import json
+from pathlib import Path
+import unittest
+
+ROOT = Path(__file__).resolve().parents[1]
+SKILL = ROOT / 'skills/anime-cover-art-director'
+
+def read(path):
+    return (SKILL / path).read_text(encoding='utf-8')
+
+class VisualContract(unittest.TestCase):
+    def test_v01_optional_person_cover_only(self):
+        for path in ('domains/anime-cover.md', 'references/02-cover-types.md'):
+            s = read(path)
+            for phrase in ('人物主视觉封面', '70%', '中心偏右', '标题穿发丝', '按需', '不自动套用'):
+                self.assertIn(phrase, s, path)
+            self.assertIn('非默认' if 'domains/' in path else '不是默认', s)
+    def test_v02_neutral_brief_and_information_layout(self):
+        s = read('assets/generation-brief-template.md')
+        for forbidden in ('70%', '中心偏右', '标题与前景发丝部分交织', '人物眼睛', 'kind: music-cover', 'qa:'):
+            self.assertNotIn(forbidden, s)
+        self.assertIn('不预填人物焦点、比例、位置或标题穿插', s)
+        self.assertIn('角色插画不自动成为焦点', read('references/02-cover-types.md'))
+        self.assertIn('手机正文', read('references/05-quality-control.md'))
+    def test_v03_style_gate_and_review_order(self):
+        for path in ('domains/design-routing.md', 'evaluation/design-critic.md', 'evaluation/reverse-translation.md', 'references/05-quality-control.md'):
+            s = read(path)
+            self.assertIn('风格', s, path)
+            self.assertTrue('独立' in s or '另判' in s, path)
+            self.assertIn('装饰', s, path)
+        qa = read('references/05-quality-control.md')
+        self.assertIn('文案全对也不能通过', qa)
+        after = qa.split('## 出图后 checklist', 1)[1]
+        self.assertLess(after.index('先按用途'), after.index('去掉非核心特效与装饰'))
+        self.assertIn('先纠偏', qa)
+    def test_v04_letter_enters_execution(self):
+        s = read('SKILL.md')
+        self.assertIn('当前有明确待选 A/B/C', s)
+        self.assertIn('单字母即确认并进入执行', s)
+        self.assertIn('不要求重写提示词', s)
+        self.assertIn('不重新抽卡', s)
+    def test_v05_reopen_current_scope(self):
+        s = read('SKILL.md')
+        self.assertIn('全部不合适或要求重跑则重新探索当前开放范围', s)
+        self.assertIn('不自动冻结未确认的子任务', s)
+    def test_v06_complete_first_then_correction(self):
+        for path in ('SKILL.md', 'domains/anime-cover.md', 'references/02-cover-types.md', 'references/04-typography-and-composition.md', 'references/05-quality-control.md'):
+            s = read(path)
+            self.assertIn('完整成图', s, path)
+            self.assertIn('纠偏', s, path)
+            self.assertIn('反复失败才', s, path)
+            self.assertNotIn('先出无字底图', s, path)
+            self.assertNotIn('生成**无字背景**', s, path)
+    def test_v07_series_not_same_layout(self):
+        self.assertIn('不要求相同布局', read('evaluation/design-critic.md'))
+        self.assertIn('共同语言', read('references/02-cover-types.md'))
+    def test_version_and_behavior_cases(self):
+        for path in ('plugin.json','.codex-plugin/plugin.json'):
+            d = json.loads((ROOT/path).read_text(encoding='utf-8'))
+            self.assertEqual(d['version'], '4.2.3')
+            self.assertNotIn('email',d.get('author',{}))
+        self.assertIn('Creative Exploration Lab 4.2.3', read('SKILL.md'))
+        tests=(ROOT/'tests/anime-cover-regression.md').read_text(encoding='utf-8')
+        for i in range(1,8):
+            self.assertIn(f'| V{i:02d} |', tests)
+
+if __name__ == '__main__':
+    unittest.main()
