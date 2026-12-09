@@ -1,8 +1,8 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "anime-cover-art-director-plugin",
-  "version": "4.2.3",
-  "description": "通用创意探索实验室：三种独立研究起点、开放知识优先随机采样、开放实验与机制迁移，按需加载专业模块，以反向转译和独立批评保护核心创意，保留二次元封面规范，不建立视觉基因库。",
+  "version": "4.3.0",
+  "description": "通用创意探索实验室：三条独立研究路径、开放知识随机采样、开放实验与机制迁移，按需加载专业模块；明确区分方案选择与制作授权，保留二次元封面规范，不建立视觉基因库。",
   "author": {
     "name": "你蝶"
   },
@@ -26,20 +26,22 @@
     "emergence",
     "systems design",
     "creative translation",
-    "counterevidence"
+    "counterevidence",
+    "workflow reliability",
+    "execution authorization"
   ],
   "extensions": {
     "com.openai": {
       "interface": {
         "displayName": "Creative Exploration Lab",
-        "shortDescription": "开放创意 · 按需探索 · 反向转译验收",
-        "longDescription": "通用创意探索实验室：三种独立研究起点、开放知识优先随机采样、开放实验与机制迁移，按需加载专业模块，以反向转译和独立批评保护核心创意，保留二次元封面规范，不建立视觉基因库。",
+        "shortDescription": "开放创意 · 授权分层 · 反向转译验收",
+        "longDescription": "通用创意探索实验室：三条独立研究路径、开放知识随机采样、开放实验与机制迁移，按需加载专业模块；明确区分方案选择与制作授权，使用单轮工作流证据账本辅助可靠执行；保留二次元封面规范，不建立视觉基因库。",
         "developerName": "你蝶",
         "category": "Productivity",
         "capabilities": [],
         "defaultPrompt": [
-          "从三个不同起点开放探索这个主题，不预设创意的媒介；通过研究、联想或实验发现机制，再转译为我需要的成果。",
-          "按确认方案严格执行，保留核心机制、原始素材、文案和交付约束。"
+          "从三个不同研究起点开放探索主题，不预设创意媒介；先给出候选方案，等待我确认，不默认生成图片。",
+          "当我明确要求选定后制作或直接制作时，严格按已确认方案和授权范围执行，保留核心机制、原始素材、文案和交付约束。"
         ]
       }
     }
