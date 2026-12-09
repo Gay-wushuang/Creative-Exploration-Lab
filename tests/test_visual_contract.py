@@ -34,12 +34,17 @@ class VisualContract(unittest.TestCase):
         after = qa.split('## 出图后 checklist', 1)[1]
         self.assertLess(after.index('先按用途'), after.index('去掉非核心特效与装饰'))
         self.assertIn('先纠偏', qa)
-    def test_v04_letter_enters_execution(self):
+    def test_v04_selection_is_not_implicit_production_authorization(self):
         s = read('SKILL.md')
-        self.assertIn('当前有明确待选 A/B/C', s)
-        self.assertIn('单字母即确认并进入执行', s)
+        self.assertIn('单字母只确认候选', s)
+        self.assertIn('design_only', s)
+        self.assertIn('select_then_produce', s)
+        self.assertIn('不推定制作授权', s)
         self.assertIn('不要求重写提示词', s)
         self.assertIn('不重新抽卡', s)
+        ref = read('references/01-brief-and-modes.md')
+        self.assertIn('单字母回复只表示选择对应候选', ref)
+        self.assertIn('先设计不要出成图', ref)
     def test_v05_reopen_current_scope(self):
         s = read('SKILL.md')
         self.assertIn('全部不合适或要求重跑则重新探索当前开放范围', s)
@@ -55,10 +60,20 @@ class VisualContract(unittest.TestCase):
     def test_v07_series_not_same_layout(self):
         self.assertIn('不要求相同布局', read('evaluation/design-critic.md'))
         self.assertIn('共同语言', read('references/02-cover-types.md'))
+    def test_v08_research_paths_are_not_candidate_ids(self):
+        s = read('SKILL.md')
+        self.assertIn('知识发现路径', s)
+        self.assertIn('偶然刺激路径', s)
+        self.assertIn('规则突破路径', s)
+        self.assertIn('A/B/C 是最终候选方案编号，不是研究路径名称', s)
+        self.assertNotIn('A 知识发现：', s)
+        self.assertNotIn('B 偶然刺激：', s)
+        self.assertNotIn('C 规则突破：', s)
+
     def test_version_and_behavior_cases(self):
         for path in ('plugin.json','.codex-plugin/plugin.json'):
             d = json.loads((ROOT/path).read_text(encoding='utf-8'))
-            self.assertEqual(d['version'], '4.2.3')
+            self.assertEqual(d['version'], '4.3.0')
             self.assertNotIn('email',d.get('author',{}))
         self.assertIn('Creative Exploration Lab 4.2.3', read('SKILL.md'))
         tests=(ROOT/'tests/anime-cover-regression.md').read_text(encoding='utf-8')
