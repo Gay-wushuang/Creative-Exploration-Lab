@@ -15,3 +15,7 @@
 - 需要用户确认的变更（不得自行应用）：
 - 实际成品反向观察 / 核心→证据→保留、部分、缺失、未验证：
 - 表达保真、机制实现及适用的视觉风格分别判定；是否非盲：
+
+- 任务模式（design_only / select_then_produce / direct_produce / discussion_only / implementation_only / revision_only / qa_only）：
+- 候选选择状态（未选择 / 已选择；A/B/C；确认范围）：
+- 制作/实现授权（未授权 / 已授权；明确指令依据；授权动作与范围）：
