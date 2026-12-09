@@ -75,7 +75,7 @@ class VisualContract(unittest.TestCase):
             d = json.loads((ROOT/path).read_text(encoding='utf-8'))
             self.assertEqual(d['version'], '4.3.0')
             self.assertNotIn('email',d.get('author',{}))
-        self.assertIn('Creative Exploration Lab 4.2.3', read('SKILL.md'))
+        self.assertIn('Creative Exploration Lab 4.3.0', read('SKILL.md'))
         tests=(ROOT/'tests/anime-cover-regression.md').read_text(encoding='utf-8')
         for i in range(1,8):
             self.assertIn(f'| V{i:02d} |', tests)
