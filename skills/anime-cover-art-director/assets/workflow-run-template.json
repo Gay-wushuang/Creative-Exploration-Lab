@@ -3,31 +3,70 @@
   "task": {
     "mode": "design_only",
     "route": "three_path_exploration",
-    "path_scope": ["knowledge_discovery", "serendipity", "transformation"],
+    "path_scope": [
+      "knowledge_discovery",
+      "serendipity",
+      "transformation"
+    ],
     "request": "填写本轮用户原始请求",
     "scope": "填写本轮设计对象和范围"
   },
   "stage": "intake",
-  "constraints": {"locked": [], "open": [], "reopened": [], "forbidden": []},
+  "constraints": {
+    "locked": [],
+    "open": [],
+    "reopened": [],
+    "forbidden": []
+  },
   "paths": {
-    "knowledge_discovery": {"status": "not_started", "sources": [], "limitations": []},
+    "knowledge_discovery": {
+      "status": "not_started",
+      "sources": [],
+      "limitations": []
+    },
     "serendipity": {
-      "status": "not_started", "seed": null, "random_service_state": null,
-      "source_snapshots": [], "selected_items": [],
-      "sampler": {"executed": false, "result": null, "trace": ""},
+      "status": "not_started",
+      "seed": null,
+      "random_service_state": null,
+      "source_snapshots": [],
+      "selected_items": [],
+      "sampler": {
+        "executed": false,
+        "result": null,
+        "trace": ""
+      },
       "limitations": []
     },
     "transformation": {
-      "status": "not_started", "assumption": "", "assumption_type": "convention",
-      "counterfactual": "", "preserved_value": "", "limitations": []
+      "status": "not_started",
+      "assumption": "",
+      "assumption_type": "convention",
+      "counterfactual": "",
+      "preserved_value": "",
+      "limitations": []
     }
   },
   "candidates": [],
-  "review": {"status": "not_started", "dimensions": []},
-  "selection": {"candidate": null, "confirmed": false, "scope": ""},
-  "execution": {
-    "status": "not_started", "authorized": false, "action": "none",
-    "basis": null, "scope": "", "instruction": ""
+  "review": {
+    "status": "not_started",
+    "dimensions": []
   },
-  "qa": {"status": "not_started", "evidence": [], "unverified": []}
+  "selection": {
+    "candidate": null,
+    "confirmed": false,
+    "scope": ""
+  },
+  "execution": {
+    "status": "not_started",
+    "authorized": false,
+    "action": "none",
+    "basis": null,
+    "scope": "",
+    "instruction": ""
+  },
+  "qa": {
+    "status": "not_started",
+    "evidence": [],
+    "unverified": []
+  }
 }
