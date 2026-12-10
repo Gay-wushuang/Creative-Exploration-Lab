@@ -1,0 +1,23 @@
+{
+  "mode": "asset_level",
+  "authorization": {
+    "confirmed": false,
+    "scope": [],
+    "instruction": ""
+  },
+  "canvas": {
+    "width": 1024,
+    "height": 1536,
+    "transparent": true
+  },
+  "components": [],
+  "layout": [],
+  "required_copy": [],
+  "notes": "components: id, role, copy (array), path, version, dependencies (array), status, transparent; layout: id, x, y, width, height (optional, aspect preserved), ordered back to front. Use actual files, not placeholders. layout 可记录 row (非负整数；装饰省略 row)，最小间距针对主行；允许重叠必须有明确授权并列组件 ID 对。",
+  "layout_policy": {
+    "no_overlap": true,
+    "min_row_gap": 24,
+    "alpha_threshold": 8,
+    "allowed_overlap_pairs": []
+  }
+}

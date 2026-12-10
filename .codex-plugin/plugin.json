@@ -12,7 +12,7 @@
     ]
   },
   "name": "anime-cover-art-director-plugin",
-  "version": "4.3.0",
+  "version": "4.4.0",
   "description": "\u901a\u7528\u521b\u610f\u63a2\u7d22\u5b9e\u9a8c\u5ba4\uff1a\u4e09\u6761\u72ec\u7acb\u7814\u7a76\u8def\u5f84\u3001\u5f00\u653e\u77e5\u8bc6\u968f\u673a\u91c7\u6837\u3001\u5f00\u653e\u5b9e\u9a8c\u4e0e\u673a\u5236\u8fc1\u79fb\uff0c\u6309\u9700\u52a0\u8f7d\u4e13\u4e1a\u6a21\u5757\uff1b\u660e\u786e\u533a\u5206\u65b9\u6848\u9009\u62e9\u4e0e\u5236\u4f5c\u6388\u6743\uff0c\u4fdd\u7559\u4e8c\u6b21\u5143\u5c01\u9762\u89c4\u8303\uff0c\u4e0d\u5efa\u7acb\u89c6\u89c9\u57fa\u56e0\u5e93\u3002",
   "author": {
     "name": "\u4f60\u8776"
@@ -39,7 +39,8 @@
     "creative translation",
     "counterevidence",
     "workflow reliability",
-    "execution authorization"
+    "execution authorization",
+    "modular graphics"
   ],
   "skills": "./skills"
 }

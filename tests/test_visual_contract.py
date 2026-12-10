@@ -80,11 +80,13 @@ class VisualContract(unittest.TestCase):
         self.assertNotIn('C 规则突破：', s)
 
     def test_version_and_behavior_cases(self):
+        version = json.loads((ROOT / 'plugin.json').read_text(encoding='utf-8'))['version']
+        self.assertRegex(version, r'^\d+\.\d+\.\d+$')
         for path in ('plugin.json', '.codex-plugin/plugin.json'):
             d = json.loads((ROOT / path).read_text(encoding='utf-8'))
-            self.assertEqual(d['version'], '4.3.0')
+            self.assertEqual(d['version'], version)
             self.assertNotIn('email', d.get('author', {}))
-        self.assertIn('Creative Exploration Lab 4.3.0', read('SKILL.md'))
+        self.assertIn(f'Creative Exploration Lab {version}', read('SKILL.md'))
         tests = (ROOT / 'tests/anime-cover-regression.md').read_text(encoding='utf-8')
         for i in range(1, 8):
             self.assertIn(f'| V{i:02d} |', tests)
