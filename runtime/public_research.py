@@ -206,7 +206,18 @@ class ResearchStore:
     def _read(self, page):
         response = self.provider.get({"prop": "extracts", "pageids": page,
                                       "exintro": 1, "explaintext": 1, "exchars": 1200})
-        return {"response": response, "article": extract_from(response, page)}
+        try:
+            return {"response": response, "article": extract_from(response, page)}
+        except GateError as exc:
+            if str(exc) != "insufficient article extract":
+                raise
+            # Keep the same selected page. Try a longer article extract, not a redraw.
+            intro = response
+            response = self.provider.get({"prop": "extracts", "pageids": page,
+                                          "explaintext": 1, "exchars": 1200})
+            article = extract_from(response, page)
+            article["evidence_type"] = "article_body_extract"
+            return {"response": response, "article": article, "intro_response": intro}
 
     def report(self, sid):
         with self.tx() as c:

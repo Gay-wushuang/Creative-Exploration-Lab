@@ -27,3 +27,4 @@ jobs:
           python-version: '3.11'
       - run: python -m pip install -r requirements-mcp.txt
       - run: python -m tests_mcp.live_smoke
+      - run: python -m tests_mcp.multi_live_smoke

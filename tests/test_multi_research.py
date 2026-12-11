@@ -72,3 +72,20 @@ class MultiTests(unittest.TestCase):
         self.assertEqual(r["article"]["evidence_type"], "publisher_metadata_abstract")
         self.assertNotIn("<p>", r["article"]["text"])
         self.assertEqual(self.r.report(self.sid)["environment"], "fixture")
+
+    def test_same_page_body_fallback(self):
+        original = self.wiki.get
+        def provider(params):
+            data = original(params)
+            if params.get("exintro"):
+                payload = json.loads(data["raw"])
+                payload["query"]["pages"][0]["extract"] = "short"
+                data["raw"] = json.dumps(payload)
+                data["sha256"] = hashlib.sha256(data["raw"].encode()).hexdigest()
+            return data
+        self.wiki.get = provider
+        result = self.r.knowledge(self.sid)
+        self.assertEqual(result["article"]["evidence_type"], "article_body_extract")
+        self.assertIn("intro_response", result)
+        pages = [x["pageids"] for x in self.wiki.calls if "pageids" in x]
+        self.assertEqual(pages, [42, 42])
