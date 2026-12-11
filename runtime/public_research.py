@@ -91,6 +91,7 @@ def sample(rows, seed):
     return module.sample(rows, 1, seed)
 
 class ResearchStore:
+    profile = "single-v1"
     def __init__(self, db, contact=None, *, test_provider=None):
         self.db = str(db)
         self.provider = test_provider if test_provider is not None else Wikimedia(contact)
@@ -121,7 +122,9 @@ class ResearchStore:
     def _state(self, c, sid):
         row = c.execute("SELECT environment,state FROM research_sessions WHERE id=?", (sid,)).fetchone()
         require(row is not None and row[0] == self.environment, "session environment mismatch")
-        return json.loads(row[1])
+        state = json.loads(row[1])
+        require(state.get("profile", "single-v1") == self.profile, "session profile mismatch")
+        return state
 
     def _save(self, c, sid, state):
         c.execute("UPDATE research_sessions SET state=? WHERE id=?", (canonical(state), sid))
@@ -143,7 +146,7 @@ class ResearchStore:
         require(isinstance(approved_public_query, str) and 0 < len(approved_public_query.strip()) <= 200,
                 "approved public query required")
         sid = uuid.uuid4().hex
-        state = {"query": approved_public_query.strip(), "seed": secrets.randbits(64),
+        state = {"profile": self.profile, "query": approved_public_query.strip(), "seed": secrets.randbits(64),
                  "knowledge_catalog": None, "knowledge_extract": None,
                  "random_catalog": None, "random_draw": None, "random_extract": None}
         with self.tx() as c:

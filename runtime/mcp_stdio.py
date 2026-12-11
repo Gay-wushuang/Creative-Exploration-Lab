@@ -14,6 +14,7 @@ from mcp.types import ToolAnnotations
 
 from .core import GateError
 from .public_research import ResearchStore
+from .multi_research import MultiResearchStore
 
 MAX_FAILURES = 3
 
@@ -52,7 +53,12 @@ def build_server(store: ResearchStore, session: str) -> FastMCP:
         if "random_draw" in events:
             result["evidence"]["random_draw"] = events["random_draw"]
             result["seed"] = report["seed"]
-            result["random_catalog_response_sha256"] = events["random_catalog"]["response"]["sha256"]
+            cat = events["random_catalog"]
+            if "sources" in cat:
+                result["random_catalog_hashes"] = {k: v["response"]["sha256"] for k, v in cat["sources"].items()}
+                result["provider_failures"] = cat["provider_failures"]
+            else:
+                result["random_catalog_response_sha256"] = cat["response"]["sha256"]
         return result
 
     lock = Lock()
@@ -105,11 +111,13 @@ def main():
     p.add_argument("--db", required=True)
     p.add_argument("--contact", required=True, help="public Wikimedia contact, not a secret")
     p.add_argument("--session", required=True, help="operator-provisioned research session")
+    p.add_argument("--profile", choices=("single", "multi"), default="single")
     a = p.parse_args()
     if not Path(a.db).is_file():
         p.error("existing research database required")
     try:
-        server = build_server(ResearchStore(a.db, a.contact), a.session)
+        cls = MultiResearchStore if a.profile == "multi" else ResearchStore
+        server = build_server(cls(a.db, a.contact), a.session)
     except (GateError, OSError, ValueError):
         p.error("could not open an existing live research session")
     server.run(transport="stdio")
