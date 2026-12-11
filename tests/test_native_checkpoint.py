@@ -70,6 +70,7 @@ class NativeCheckpointTests(unittest.TestCase):
         self.w.update(stage="delivered", qa={"status": "pass", "evidence": ["fixture observation"],
                       "unverified": [], "artifact_sha256": self.out["sha256"]})
         self.w["execution"]["status"] = "complete"
+        self.v["actions"] = [{"kind": "image_generate", "preflight_binding": r["preflight_binding"], "output_sha256": self.out["sha256"]}]
         self.v.update(stage="delivered", qa={"status": "pass", "actual_output_observed": True,
                       "artifact_sha256": self.out["sha256"],
                       "checks": {k: {"status": "pass", "evidence": "fixture observation"} for k in CHECKS}})
@@ -170,8 +171,24 @@ class NativeCheckpointTests(unittest.TestCase):
         self.w["task"].update(mode="direct_produce", route="direct_execution", path_scope=[])
         self.w["selection"] = {"confirmed": False}
         self.w["candidates"] = []
+        self.w["review"] = {"status": "not_started", "dimensions": []}
         self.w["execution"]["basis"] = "explicit_direct_request"
         self.v.update(mode="direct_produce", candidates=[])
+        self.ok(self.check("production"))
+    def test_experiment_changed_after_selection(self):
+        self.authorize()
+        self.v["exploration"]["experiment"]["observation"] = "changed"
+        self.reject(self.check("production"))
+    def test_delivery_no_matching_action(self):
+        self.delivery()
+        self.v["actions"] = []
+        self.reject(self.check("delivery"))
+    def test_partial_accepted_explicitly(self):
+        self.authorize()
+        self.w["paths"]["serendipity"].update(status="partial", limitations=["fixture unavailable"])
+        self.w["review"] = {"status": "partial", "reason": "incomplete"}
+        self.reject(self.check("production"))
+        self.w["native"]["degraded_acceptance"] = "fixture user explicitly accepts partial research"
         self.ok(self.check("production"))
     def test_invalid_workflow_type(self):
         self.reject(checkpoint("candidates", [], root=self.root))
