@@ -1,0 +1,34 @@
+name: public research smoke
+on:
+  push:
+    branches: [feat/cel-501-runtime]
+    paths: ['.github/workflows/public-research-smoke.yml', 'runtime/public_research.py']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  live-public-research:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.11'
+      - name: Actual public Wikimedia research (no user data)
+        run: |
+          python - <<'PY'
+          import tempfile
+          from pathlib import Path
+          from runtime.public_research import ResearchStore
+          with tempfile.TemporaryDirectory() as tmp:
+              r = ResearchStore(Path(tmp) / "smoke.db", "https://github.com/Gay-wushuang/Creative-Exploration-Lab")
+              sid = r.start("visual perception")
+              r.knowledge(sid)
+              r.serendipity(sid)
+              report = r.report(sid)
+              assert report["environment"] == "live_public"
+              assert len(report["events"]) == 5
+              assert not report["strict_exploration_pass"]
+              print("live public retrieval and random sample completed; full CEL remains partial")
+          PY

@@ -1,0 +1,33 @@
+name: Multi-source research
+on:
+  push:
+    branches: [feat/cel-501-runtime]
+    paths: ['runtime/multi_research.py', 'runtime/public_research.py', 'runtime/mcp_setup.py', 'runtime/mcp_stdio.py', 'tests/test_multi_research.py', '.github/workflows/multi-research.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  live:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.11'
+      - name: Real public two-provider smoke
+        run: |
+          python - <<'PY'
+          from tempfile import TemporaryDirectory
+          from pathlib import Path
+          from runtime.multi_research import MultiResearchStore
+          with TemporaryDirectory() as d:
+              r = MultiResearchStore(Path(d)/"live.db", "https://github.com/Gay-wushuang/Creative-Exploration-Lab")
+              sid = r.start("visual perception")
+              r.serendipity(sid)
+              report = r.report(sid)
+              print("available:", report["available_random_providers"], "failures:", report["provider_failures"])
+              assert not report["strict_exploration_pass"]
+              assert set(report["available_random_providers"]) == {"wikipedia", "crossref"}
+              print("live two-provider random catalog and selected evidence completed")
+          PY
