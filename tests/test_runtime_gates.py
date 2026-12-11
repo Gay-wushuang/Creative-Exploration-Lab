@@ -189,5 +189,29 @@ class RuntimeGates(unittest.TestCase):
         with self.assertRaises(GateError):
             self.port.call("deliver")
 
+    def test_user_event_cannot_replay_across_runs(self):
+        h = self.authorized()
+        run = self.r.start("direct_produce", "direct", contract=contract())
+        with self.assertRaisesRegex(GateError, "replay"):
+            self.r.authorize(run, digest(contract()), "image_generate", "trusted-event-1")
+
+    def test_revoke_requires_new_event(self):
+        h = self.authorized()
+        self.r.revoke(self.run)
+        with self.assertRaises(GateError):
+            self.port.call("produce", h, "image_generate", "request")
+        with self.assertRaisesRegex(GateError, "replay"):
+            self.r.authorize(self.run, h, "image_generate", "trusted-event-1")
+        self.r.authorize(self.run, h, "image_generate", "fresh-event")
+        self.port.call("produce", h, "image_generate", "request")
+
+    def test_expired_grant(self):
+        from unittest.mock import patch
+        h = self.authorized()
+        with patch("runtime.core.time.time", return_value=self.r.status(self.run)["authorization"]["expires_at"]+1):
+            with self.assertRaisesRegex(GateError, "expired"):
+                self.port.call("produce", h, "image_generate", "request")
+        self.assertEqual(self.r.status(self.run)["stage"], "authorized")
+
 if __name__ == "__main__":
     unittest.main()
