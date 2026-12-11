@@ -1,0 +1,2 @@
+# Optional local protocol prototype; not a dependency of native Skill.
+mcp==1.30.0
