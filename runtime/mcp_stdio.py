@@ -5,6 +5,7 @@ session before launching this process. No remote HTTP listener, OAuth claim,
 model API, browser automation, private ChatGPT endpoints or production tools.
 """
 import argparse
+from threading import Lock
 from pathlib import Path
 from typing import Any
 
@@ -54,7 +55,13 @@ def build_server(store: ResearchStore, session: str) -> FastMCP:
             result["random_catalog_response_sha256"] = events["random_catalog"]["response"]["sha256"]
         return result
 
+    lock = Lock()
+
     def collect(which: str) -> dict[str, Any]:
+        with lock:
+            return collect_serial(which)
+
+    def collect_serial(which: str) -> dict[str, Any]:
         report = store.report(session)
         prefix = "knowledge_" if which == "knowledge" else "random_"
         final = prefix + "extract"
