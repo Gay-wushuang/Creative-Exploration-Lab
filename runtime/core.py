@@ -7,6 +7,7 @@ This is not an MCP server, security sandbox, or real research/production engine.
 import hashlib
 import json
 import sqlite3
+import time
 import uuid
 from contextlib import contextmanager
 
@@ -49,6 +50,10 @@ class Runtime:
                 input TEXT NOT NULL, output TEXT NOT NULL, input_hash TEXT NOT NULL,
                 output_hash TEXT NOT NULL, environment TEXT NOT NULL CHECK(environment='mock'),
                 FOREIGN KEY(run_id) REFERENCES cel_runs(id))""")
+            c.execute("""CREATE TABLE IF NOT EXISTS cel_user_events (
+                event_id TEXT PRIMARY KEY, run_id TEXT NOT NULL,
+                contract_hash TEXT NOT NULL, operation TEXT NOT NULL,
+                created REAL NOT NULL, FOREIGN KEY(run_id) REFERENCES cel_runs(id))""")
 
     @contextmanager
     def _tx(self):
@@ -203,9 +208,10 @@ class Runtime:
             self._save(c, run, s)
             return digest(s["contract"])
 
-    def authorize(self, run, contract_hash, operation, user_event_id):
+    def authorize(self, run, contract_hash, operation, user_event_id, *, ttl_seconds=900):
         """Trusted host only. User-event authenticity is the host's responsibility."""
         require(isinstance(user_event_id, str) and user_event_id.strip(), "user event required")
+        require(type(ttl_seconds) is int and 1 <= ttl_seconds <= 3600, "invalid authorization TTL")
         with self._tx() as c:
             s = self._load(c, run)
             require(s["stage"] == "selected", "invalid authorization stage")
@@ -213,8 +219,22 @@ class Runtime:
             require(digest(s["contract"]) == contract_hash, "contract mismatch")
             require(operation == s["contract"]["operation"], "operation mismatch")
             require(not s["layout_only"] or operation == "layout", "layout only")
+            now = time.time()
+            require(c.execute("SELECT 1 FROM cel_user_events WHERE event_id=?", (user_event_id,)).fetchone() is None,
+                    "user event replay")
+            c.execute("INSERT INTO cel_user_events VALUES(?,?,?,?,?)",
+                      (user_event_id, run, contract_hash, operation, now))
             s.update(stage="authorized", authorization={"run": run, "contract": contract_hash,
-                     "operation": operation, "event": user_event_id, "used": False})
+                     "operation": operation, "event": user_event_id, "used": False,
+                     "expires_at": now + ttl_seconds})
+            self._save(c, run, s)
+
+    def revoke(self, run):
+        """Trusted host only: revoke an unused grant; a fresh user event is required."""
+        with self._tx() as c:
+            s = self._load(c, run)
+            require(s["stage"] == "authorized", "no unused authorization")
+            s.update(stage="selected", authorization=None)
             self._save(c, run, s)
 
     def produce(self, run, contract_hash, operation, request_id):
@@ -234,6 +254,10 @@ class Runtime:
             require(a and a["run"] == run and not a["used"] and
                     a["contract"] == contract_hash and a["operation"] == operation,
                     "authorization mismatch")
+            require(a.get("expires_at", 0) > time.time(), "authorization expired; revoke and reauthorize")
+            event = c.execute("SELECT run_id,contract_hash,operation FROM cel_user_events WHERE event_id=?",
+                              (a["event"],)).fetchone()
+            require(event == (run, contract_hash, operation), "authorization event mismatch")
             require(not s["layout_only"] or operation == "layout", "layout only")
             # MOCK only: actual computation produces a deterministic fixture, not an image.
             result = {"mock": True, "artifact": digest(data)}
